@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHT-CET Preparation Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .glass-effect { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .subject-card:hover { transform: translateY(-5px); transition: 0.3s; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+    <nav class="bg-indigo-700 text-white p-4 shadow-xl sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-black tracking-tighter italic">MHT-CET <span class="text-yellow-400">EXPRESS</span></h1>
+            <div class="space-x-4">
+                <button onclick="window.location.reload()" class="hover:text-yellow-300">Home</button>
+                <a href="#resources" class="bg-yellow-400 text-indigo-900 px-4 py-2 rounded-lg font-bold hover:bg-white">Start Learning</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="bg-indigo-600 text-white py-16 px-4 text-center">
+        <h2 class="text-4xl md:text-5xl font-extrabold mb-4">Target 99+ Percentile 🎯</h2>
+        <p class="text-indigo-100 text-lg max-w-2xl mx-auto">Sare Formula Sheets aur Previous Year Questions (PYQs) ab ek hi jagah par. Bilkul Free!</p>
+    </div>
+
+    <main id="resources" class="container mx-auto py-12 px-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <div class="subject-card bg-white rounded-2xl shadow-lg overflow-hidden border-b-8 border-orange-500">
+                <div class="p-8 text-center">
+                    <i class="fas fa-atom text-5xl text-orange-500 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-2">Physics</h3>
+                    <p class="text-gray-500 mb-6">Concepts, Derivations & PYQs</p>
+                    <button onclick="fetchData('physics')" class="w-full bg-orange-500 text-white py-3 rounded-xl font-bold hover:bg-orange-600 transition">Open Physics</button>
+                </div>
+            </div>
+
+            <div class="subject-card bg-white rounded-2xl shadow-lg overflow-hidden border-b-8 border-emerald-500">
+                <div class="p-8 text-center">
+                    <i class="fas fa-flask text-5xl text-emerald-500 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-2">Chemistry</h3>
+                    <p class="text-gray-500 mb-6">Organic, Inorganic & Physical</p>
+                    <button onclick="fetchData('chemistry')" class="w-full bg-emerald-500 text-white py-3 rounded-xl font-bold hover:bg-emerald-600 transition">Open Chemistry</button>
+                </div>
+            </div>
+
+            <div class="subject-card bg-white rounded-2xl shadow-lg overflow-hidden border-b-8 border-blue-600">
+                <div class="p-8 text-center">
+                    <i class="fas fa-calculator text-5xl text-blue-600 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-2">Mathematics</h3>
+                    <p class="text-gray-500 mb-6">Calculus, Algebra & Vectors</p>
+                    <button onclick="fetchData('maths')" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">Open Maths</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="dataModal" class="fixed inset-0 bg-black/70 hidden z-[60] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden relative">
+            <div id="modalHeader" class="p-6 text-white text-2xl font-bold flex justify-between items-center">
+                <span id="subjectTitle">Subject</span>
+                <button onclick="closeModal()" class="text-white hover:scale-125 transition">&times;</button>
+            </div>
+            <div class="p-6 max-h-[70vh] overflow-y-auto" id="modalContent">
+                </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.1.0/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.1.0/firebase-firestore.js";
+
+        // Your Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyAQK1GHgtajdfHr8D1d2IgD3Vfof1OcYJ4",
+            authDomain: "mhtcet-fa7b6.firebaseapp.com",
+            projectId: "mhtcet-fa7b6",
+            storageBucket: "mhtcet-fa7b6.firebasestorage.app",
+            messagingSenderId: "70570844132",
+            appId: "1:70570844132:web:3110635e3e7e48a554f1f1",
+            measurementId: "G-Q6PT0BQHYC"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Global function to fetch data
+        window.fetchData = async function(subject) {
+            const modal = document.getElementById('dataModal');
+            const content = document.getElementById('modalContent');
+            const title = document.getElementById('subjectTitle');
+            const header = document.getElementById('modalHeader');
+
+            // Set UI colors based on subject
+            const colors = { 
+                physics: 'bg-orange-500', 
+                chemistry: 'bg-emerald-500', 
+                maths: 'bg-blue-600' 
+            };
+            header.className = `p-6 text-white text-2xl font-bold flex justify-between items-center ${colors[subject]}`;
+            
+            modal.classList.remove('hidden');
+            title.innerText = `MHT-CET ${subject.toUpperCase()}`;
+            content.innerHTML = `<p class="text-center py-10 font-bold text-gray-500 animate-pulse">Fetching latest PYQs & Formulas...</p>`;
+
+            try {
+                const querySnapshot = await getDocs(collection(db, subject));
+                let formulas = "";
+                let pyqs = "";
+
+                querySnapshot.forEach((doc) => {
+                    const item = doc.data();
+                    const card = `
+                        <div class="flex items-center justify-between p-4 mb-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-indigo-300 transition shadow-sm">
+                            <span class="font-semibold text-gray-700">${item.title}</span>
+                            <a href="${item.link}" target="_blank" class="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-lg font-bold hover:bg-indigo-700 hover:text-white transition">Download</a>
+                        </div>`;
+                    
+                    if(item.type === 'formula') formulas += card;
+                    else pyqs += card;
+                });
+
+                content.innerHTML = `
+                    <h4 class="text-xl font-bold text-gray-800 mb-4 border-l-4 border-indigo-500 pl-3">Formula Sheets</h4>
+                    ${formulas || '<p class="text-sm text-gray-400">Coming soon...</p>'}
+                    <h4 class="text-xl font-bold text-gray-800 mt-8 mb-4 border-l-4 border-red-500 pl-3">Previous Year Questions</h4>
+                    ${pyqs || '<p class="text-sm text-gray-400">Coming soon...</p>'}
+                `;
+            } catch (e) {
+                content.innerHTML = `<div class="text-red-500 p-4 bg-red-50 rounded-lg">Error: ${e.message}. <br>Make sure Firestore rules are Public.</div>`;
+            }
+        }
+
+        window.closeModal = () => document.getElementById('dataModal').classList.add('hidden');
+    </script>
+
+    <footer class="mt-20 py-10 bg-gray-900 text-white text-center">
+        <p class="opacity-70">Study Hard. MHT-CET 2026 Ready.</p>
+        <div class="mt-4 space-x-4">
+            <i class="fab fa-github text-xl cursor-pointer hover:text-yellow-400"></i>
+            <i class="fab fa-telegram text-xl cursor-pointer hover:text-yellow-400"></i>
+        </div>
+    </footer>
+</body>
+</html>
